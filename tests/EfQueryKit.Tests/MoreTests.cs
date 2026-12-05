@@ -28,6 +28,18 @@ public class ValueSquashTests
     }
 }
 
+public class StackTests
+{
+    [Fact]
+    public void Library_is_built_against_ef_core_10()
+    {
+        var efCore = typeof(FanOut).Assembly.GetReferencedAssemblies()
+            .Single(a => a.Name == "Microsoft.EntityFrameworkCore");
+
+        Assert.Equal(10, efCore.Version!.Major);
+    }
+}
+
 public class FanOutTests
 {
     [Fact]

@@ -4,7 +4,7 @@
     <PackageId>EfQueryKit</PackageId>
     <Version>0.1.0</Version>
     <Description>EF Core query extensions for MySQL: single round-trip paging, index hints, full-text match, suffix search, value squash, and parallel fan-out.</Description>
-    <PackageTags>efcore;mysql;pomelo;pagination;fulltext;query</PackageTags>
+    <PackageTags>efcore;mysql;pagination;fulltext;query</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/dfedoryshchev/efquerykit</RepositoryUrl>
@@ -12,7 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.13" />
   </ItemGroup>
 
   <ItemGroup>
