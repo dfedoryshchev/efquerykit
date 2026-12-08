@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 
 namespace EfQueryKit.Hints;
@@ -6,7 +7,7 @@ namespace EfQueryKit.Hints;
 /// Tags a query so <see cref="IndexHintInterceptor"/> can inject a MySQL index hint into the
 /// generated SQL. EF Core has no first-class index-hint API, so the hint travels as a query tag.
 /// </summary>
-public static class IndexHintExtensions
+public static partial class IndexHintExtensions
 {
     internal const string TagPrefix = "efquerykit:index-hint:";
 
@@ -21,9 +22,9 @@ public static class IndexHintExtensions
     private static IQueryable<T> Tag<T>(IQueryable<T> source, string table, string index, IndexHintKind kind)
     {
         ArgumentNullException.ThrowIfNull(source);
-        ArgumentException.ThrowIfNullOrEmpty(table);
-        ArgumentException.ThrowIfNullOrEmpty(index);
-        return source.TagWith($"{TagPrefix}{(int)kind}:{table}:{index}");
+        IndexHint.ValidateName(table, nameof(table));
+        IndexHint.ValidateName(index, nameof(index));
+        return source.TagWith($"{TagPrefix}{(int)kind}:`{table}`:`{index}`");
     }
 
     internal static bool TryParseTag(string tag, out string table, out string index, out IndexHintKind kind)
@@ -35,15 +36,20 @@ public static class IndexHintExtensions
             return false;
         }
 
-        var parts = tag[TagPrefix.Length..].Split(':');
-        if (parts.Length != 3 || !int.TryParse(parts[0], out var k))
+        var match = TagBody().Match(tag[TagPrefix.Length..]);
+        if (!match.Success
+            || !int.TryParse(match.Groups["kind"].ValueSpan, out var k)
+            || !Enum.IsDefined((IndexHintKind)k))
         {
             return false;
         }
 
         kind = (IndexHintKind)k;
-        table = parts[1];
-        index = parts[2];
+        table = match.Groups["table"].Value;
+        index = match.Groups["index"].Value;
         return true;
     }
+
+    [GeneratedRegex("^(?<kind>-?[0-9]+):`(?<table>[^`]+)`:`(?<index>[^`]+)`$")]
+    private static partial Regex TagBody();
 }

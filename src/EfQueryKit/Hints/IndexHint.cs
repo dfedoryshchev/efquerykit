@@ -25,8 +25,8 @@ public static class IndexHint
     public static string Inject(string commandText, string table, string index, IndexHintKind kind)
     {
         ArgumentException.ThrowIfNullOrEmpty(commandText);
-        ArgumentException.ThrowIfNullOrEmpty(table);
-        ArgumentException.ThrowIfNullOrEmpty(index);
+        ValidateName(table, nameof(table));
+        ValidateName(index, nameof(index));
 
         var keyword = kind == IndexHintKind.Force ? "FORCE INDEX" : "USE INDEX";
         var pattern = $"FROM\\s+`{Regex.Escape(table)}`(\\s+(?:AS\\s+)?`?\\w+`?)?";
@@ -38,5 +38,22 @@ public static class IndexHint
 
         var insertion = $" {keyword} (`{index}`)";
         return commandText.Insert(match.Index + match.Length, insertion);
+    }
+
+    internal static void ValidateName(string name, string paramName)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name, paramName);
+        if (name.Length > 64)
+        {
+            throw new ArgumentException("A MySQL identifier is at most 64 characters.", paramName);
+        }
+
+        foreach (var c in name)
+        {
+            if (c == '`' || char.IsControl(c))
+            {
+                throw new ArgumentException("The name must not contain a backtick or a control character.", paramName);
+            }
+        }
     }
 }
